@@ -2048,6 +2048,47 @@ body.lb-open { overflow: hidden; }
 .lb-count { opacity: 0.7; }
 .lb-tools { display: flex; gap: 0.5rem; }
 article.content-item img.lb-ready { cursor: zoom-in; }
+/* Kill the global 2px focus ring on gallery images - on a 700px image it reads
+   as a huge green border (Niklas 2026-11-28). The bracket frame below is the
+   focus/hover affordance instead. */
+article.content-item img.lb-ready:focus-visible { outline: none; }
+.hud-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+}
+.hud-frame::before,
+.hud-frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid var(--hud-accent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--hud-accent-glow));
+}
+.hud-frame::before { top: -8px; left: -8px; border-top-width: 2px; border-left-width: 2px; }
+.hud-frame::after { bottom: -8px; right: -8px; border-bottom-width: 2px; border-right-width: 2px; }
+.hud-frame:hover::before, .hud-frame:hover::after,
+.hud-frame:focus-within::before, .hud-frame:focus-within::after { opacity: 0.95; }
+/* Modal image: always-bracketed, same motif as .hud-biz-card (hb-mark echo) */
+.lb-zwrap { position: relative; }
+.lb-zwrap::before,
+.lb-zwrap::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid var(--hud-accent);
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 0 8px var(--hud-accent-glow));
+}
+.lb-zwrap::before { top: -14px; left: -14px; border-top-width: 2px; border-left-width: 2px; }
+.lb-zwrap::after { bottom: -14px; right: -14px; border-bottom-width: 2px; border-right-width: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .lb-zwrap img { transition: none; }
 }

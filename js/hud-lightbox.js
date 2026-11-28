@@ -128,6 +128,13 @@
       im.setAttribute('role', 'button');
       im.setAttribute('aria-label', T.open);
       im.classList.add('lb-ready');
+      // bracket frame host (CSS draws the corner brackets on hover/focus)
+      if (!im.parentElement.classList.contains('hud-frame')) {
+        const s = document.createElement('span');
+        s.className = 'hud-frame';
+        im.parentNode.insertBefore(s, im);
+        s.appendChild(im);
+      }
     });
   document.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('article.content-item img.lb-ready')) {
