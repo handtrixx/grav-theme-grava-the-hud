@@ -2051,6 +2051,12 @@ article.content-item img.lb-ready { cursor: zoom-in; }
 /* Kill the global 2px focus ring on gallery images - on a 700px image it reads
    as a huge green border (Niklas 2026-11-28). The bracket frame below is the
    focus/hover affordance instead. */
+/* Suppress for ANY focus state, not just :focus-visible: Vivaldi draws its own
+   green UA ring on click-focus of tabindexed elements, where Chromium would
+   not match :focus-visible at all (Niklas 2026-11-28). The .hud-frame brackets
+   (:focus-within / :hover) remain the visible affordance in every browser. */
+article.content-item img.lb-ready,
+article.content-item img.lb-ready:focus,
 article.content-item img.lb-ready:focus-visible { outline: none; }
 .hud-frame {
   position: relative;
