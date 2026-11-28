@@ -125,7 +125,10 @@
     .forEach(im => {
       if (excluded(im)) return;
       im.setAttribute('tabindex', '0');
-      im.setAttribute('role', 'button');
+      // NO role="button": Pico styles [role=button] with its accent border,
+      // background AND padding - which painted a 12-16px green frame around
+      // every gallery image (Niklas's "large green border", 2026-11-28).
+      // tabindex + aria-label + the Enter/Space handler below are enough.
       im.setAttribute('aria-label', T.open);
       im.classList.add('lb-ready');
       // bracket frame host (CSS draws the corner brackets on hover/focus)
