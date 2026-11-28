@@ -25,6 +25,11 @@
 
             {% embed 'partials/wiki-layout.html.twig' %}
                 {% block item %}
+                    {# Re-import here: macros imported in this file's body are
+                       NOT in scope inside an embed block - `wm.x()` there
+                       compiles to a silent-empty $context["wm"] attribute
+                       lookup, not a macro call (twig 3 macro namespaces). #}
+                    {% import 'partials/wiki-macros.html.twig' as wm %}
                     {% if children|length %}
                         {% set intro = page.content|without_first_heading %}
                         {% if intro|striptags|trim is not empty %}

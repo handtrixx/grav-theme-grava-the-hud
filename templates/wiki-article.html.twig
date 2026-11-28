@@ -21,6 +21,9 @@
             {% endif %}
             {% embed 'partials/wiki-layout.html.twig' %}
                 {% block item %}
+                    {# Re-import inside the embed: body-level imports are not
+                       in scope in embed blocks (silent-empty macro calls). #}
+                    {% import 'partials/wiki-macros.html.twig' as wm %}
                     <article class="content-item">
                         {{ page.content|highlight_code|without_first_heading|raw }}
                     </article>
