@@ -2086,21 +2086,9 @@ article.content-item img.lb-ready:focus-visible { outline: none; }
 .hud-frame::after { bottom: -8px; right: -8px; border-bottom-width: 2px; border-right-width: 2px; }
 .hud-frame:hover::before, .hud-frame:hover::after,
 .hud-frame:focus-within::before, .hud-frame:focus-within::after { opacity: 0.95; }
-/* Modal image: always-bracketed, same motif as .hud-biz-card (hb-mark echo) */
+/* Modal image: deliberately NO brackets (Niklas 2026-11-28) - the viewer shows
+   the picture clean; brackets stay as the hover/focus affordance in articles. */
 .lb-zwrap { position: relative; }
-.lb-zwrap::before,
-.lb-zwrap::after {
-  content: "";
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  border: 0 solid var(--hud-accent);
-  pointer-events: none;
-  z-index: 1;
-  filter: drop-shadow(0 0 8px var(--hud-accent-glow));
-}
-.lb-zwrap::before { top: -14px; left: -14px; border-top-width: 2px; border-left-width: 2px; }
-.lb-zwrap::after { bottom: -14px; right: -14px; border-bottom-width: 2px; border-right-width: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .lb-zwrap img { transition: none; }
 }
