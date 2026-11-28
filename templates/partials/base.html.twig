@@ -109,6 +109,9 @@
     {# Search palette (Ctrl K / "/"): small script, the page index is fetched
        only when the palette first opens. No server-side results page. #}
     {% do assets.addJs('theme://js/hud-search.js', {group:'bottom', priority: 130}) %}
+    {# Article image gallery modal: click any content image -> fullscreen
+       viewer with prev/next, zoom, download (Niklas 2026-11-28). #}
+    {% do assets.addJs('theme://js/hud-lightbox.js', {group:'bottom', priority: 140}) %}
     {# About-page wireframe head (hud-flat pages). Classic script on purpose:
        hud-head.js dynamic-imports three + GLTFLoader (resolved by the importmap
        in the bottom block) only when the stage is visible and near the viewport,

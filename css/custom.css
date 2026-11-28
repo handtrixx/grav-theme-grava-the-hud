@@ -1980,3 +1980,69 @@ html.palette-open {
    Vivaldi update, or gated to Chrome/Edge):
      @view-transition { navigation: auto; }
    plus a prefers-reduced-motion guard for ::view-transition-old/new(root). */
+
+/* ---------- Lightbox gallery modal (hud-lightbox.js) ----------
+   Fullscreen viewer for article images: prev/next, zoom, download.
+   Dark by nature - it is a viewer chrome, same in both themes. */
+.hud-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(6, 7, 9, 0.94);
+  backdrop-filter: blur(8px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.hud-lightbox[hidden] { display: none; }
+body.lb-open { overflow: hidden; }
+.lb-stage { position: relative; display: grid; place-items: center; overflow: hidden; min-height: 0; }
+.lb-zwrap { will-change: transform; touch-action: none; }
+.lb-zwrap img {
+  max-width: 92vw;
+  max-height: 78vh;
+  transform-origin: center;
+  background: #111;
+  border-radius: 8px;
+  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.9);
+  transition: transform 0.12s ease;
+}
+.lb-btn {
+  font-family: var(--hud-mono);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8e9ec;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.lb-btn:hover { border-color: var(--hud-accent-line); background: color-mix(in oklab, var(--hud-accent) 12%, transparent); }
+.lb-btn:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
+.hud-lightbox > .lb-close { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; }
+.hud-lightbox > .lb-prev { position: absolute; top: 42%; left: 12px; font-size: 1.5rem; }
+.hud-lightbox > .lb-next { position: absolute; top: 42%; right: 12px; font-size: 1.5rem; }
+.hud-lightbox > .lb-prev[hidden], .hud-lightbox > .lb-next[hidden] { display: none; }
+.lb-bar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.7rem 1.1rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #c9cbd1;
+  font-family: var(--hud-mono);
+  font-size: 0.8rem;
+}
+.lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-count { opacity: 0.7; }
+.lb-tools { display: flex; gap: 0.5rem; }
+article.content-item img.lb-ready { cursor: zoom-in; }
+@media (prefers-reduced-motion: reduce) {
+  .lb-zwrap img { transition: none; }
+}
