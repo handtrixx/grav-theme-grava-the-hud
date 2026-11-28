@@ -236,6 +236,35 @@ html:not(.wiki-js) .wiki-branch {
   margin: 1.5rem 0 0;
 }
 
+/* Wiki tag chips (wikitags taxonomy; separate from blog tags). */
+.wiki-entry-tags {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.wiki-tag {
+  font-family: var(--hud-mono);
+  font-size: 0.68rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--q2-text-muted);
+  border: 1px solid var(--q2-border-strong);
+  border-radius: 3px;
+  padding: 0.28rem 0.45rem;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+.wiki-article-tags {
+  margin-top: 1.75rem;
+}
+.wiki-article-tags .wiki-entry-tags {
+  grid-column: auto;
+}
+.wiki-article-tags:empty {
+  display: none;
+}
+
 /* Prev / next footer on article pages */
 .wiki-prevnext {
   display: flex;

@@ -35,6 +35,7 @@
                         <article class="content-item">
                             {{ page.content|highlight_code|without_first_heading|raw }}
                         </article>
+                        <footer class="wiki-article-tags">{{ wm.tags(page, 0) }}</footer>
                         {% include 'partials/wiki-prevnext.html.twig' %}
                     {% endif %}
                 {% endblock %}

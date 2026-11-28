@@ -4,12 +4,15 @@
    collapsible; the branch containing the current page opens by default, and
    js/wiki.js remembers what the visitor opened or closed. #}
 {% macro node_title(p) %}
-    {{ p.title|replace({'🌲 ': '', '🎵 ': '', '💬 ': '', '📁 ': '', '🔑 ': '', '🔒 ': '', '🔍 ': '', '📖 ': '', '🗄️ ': '', '🖥️ ': '', '🛡️ ': '', '🎬 ': '', '📚 ': '', '🧰 ': '', '🎯 ': '', '🔧 ': '', '🐳 ': '', '📝 ': '', '🌐 ': '', '⚙️ ': '', '📡 ': '', '🅿️ ': '', '🏕️ ': '', '💡 ': '', '🖨️ ': ''}) }}
+    {{ p.title|strip_emoji }}
 {% endmacro %}
 
 {% macro wiki_nav(nodes, depth) %}
 <ul class="wiki-tree">
-    {% for p in nodes|sort((a, b) => a.title <=> b.title) if p.published %}
+    {# Folder order (the 01..07 category prefixes) so the tree reads
+       Guides → Books; leaf siblings end up alphabetical by slug, which is
+       close enough to their titles. #}
+    {% for p in nodes|sort((a, b) => a.folder <=> b.folder) if p.published %}
         {% set kids = p.children|filter(p => p.published) %}
         {% set branch_id = 'wt-' ~ (p.path|replace({'/': '-'})) %}
         <li class="wiki-node{{ kids|length ? ' wiki-dir' : '' }}{{ p.active ? ' is-current' : '' }}{{ p.activeChild ? ' is-active' : '' }}">

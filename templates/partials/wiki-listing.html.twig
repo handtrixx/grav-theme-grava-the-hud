@@ -2,8 +2,9 @@
 
 {# Sections and entries for a wiki page that has children. Folder children
    render as their own section (their pages listed underneath); pages render
-   directly in a flat list. #}
-{% for section in page.children|filter(p => p.published)|sort((a, b) => a.title <=> b.title) %}
+   directly in a flat list. Sections follow the folder order (the 01..07
+   category prefixes); entries inside them stay alphabetical by title. #}
+{% for section in page.children|filter(p => p.published)|sort((a, b) => a.folder <=> b.folder) %}
     {% set entries = section.children|filter(p => p.published)|sort((a, b) => a.title <=> b.title) %}
     {% if entries|length %}
         <section class="wiki-section">
@@ -37,6 +38,7 @@
                         <a class="wiki-entry-title" href="{{ p.url }}">{{ wm.clean_title(p) }}</a>
                         {{ wm.excerpt(p) }}
                         {{ wm.date(p) }}
+                        {{ wm.tags(p, 4) }}
                     </li>
                 {% endfor %}
             </ul>

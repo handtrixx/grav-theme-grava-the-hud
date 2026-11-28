@@ -55,6 +55,26 @@
     {% endif %}
 {% endmacro %}
 
+{# Wiki tag chips from the `wikitags` front-matter field (its own taxonomy,
+   separate from the blog's `tag`). `limit` caps the chips on listing rows;
+   pass 0 to show all (article footer). No links: there is no tag archive
+   page yet, chips are labels, not navigation. #}
+{% macro tags(p, limit) %}
+    {% set ts = p.header.wikitags|default([]) %}
+    {% if ts is not iterable %}
+        {% set ts = [ts] %}
+    {% endif %}
+    {% set ts = ts|map(t => t|trim)|filter(t => t is not empty) %}
+    {% if limit > 0 %}
+        {% set ts = ts|slice(0, limit) %}
+    {% endif %}
+    {% if ts|length %}
+        <span class="wiki-entry-tags">
+            {%- for t in ts %}<span class="wiki-tag">{{ t }}</span>{% endfor -%}
+        </span>
+    {% endif %}
+{% endmacro %}
+
 {# Folder trail for search rows: "Wiki / Projects" without emoji decoration,
    for any section — blog posts read as "Blog". Stops at the site root. #}
 {% macro trail(p, depth) %}
@@ -79,5 +99,6 @@
             {{ _self.date(p) }}
         </span>
         {{ _self.excerpt(p) }}
+        {{ _self.tags(p, 4) }}
     </li>
 {% endmacro %}
