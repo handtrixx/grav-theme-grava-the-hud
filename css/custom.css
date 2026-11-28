@@ -1995,7 +1995,7 @@ html.palette-open {
 }
 .hud-lightbox[hidden] { display: none; }
 body.lb-open { overflow: hidden; }
-.lb-stage { position: relative; display: grid; place-items: center; overflow: hidden; min-height: 0; }
+.lb-stage { position: relative; z-index: 0; display: grid; place-items: center; overflow: hidden; min-height: 0; }
 .lb-zwrap { will-change: transform; touch-action: none; }
 .lb-zwrap img {
   max-width: 92vw;
@@ -2025,9 +2025,14 @@ body.lb-open { overflow: hidden; }
 }
 .lb-btn:hover { border-color: var(--hud-accent-line); background: color-mix(in oklab, var(--hud-accent) 12%, transparent); }
 .lb-btn:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
-.hud-lightbox > .lb-close { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; }
-.hud-lightbox > .lb-prev { position: absolute; top: 42%; left: 12px; font-size: 1.5rem; }
-.hud-lightbox > .lb-next { position: absolute; top: 42%; right: 12px; font-size: 1.5rem; }
+/* z-index above the stage: the buttons precede .lb-stage in the DOM, so
+   without this the transparent stage paints over them and every real click
+   lands on the stage -> "click outside closes" fired instead of navigating
+   (Niklas 2026-11-28; headless element.click() missed it, hit-testing does not). */
+.hud-lightbox > .lb-close { position: absolute; z-index: 2; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; }
+.hud-lightbox > .lb-prev { position: absolute; z-index: 2; top: 42%; left: 12px; font-size: 1.5rem; }
+.hud-lightbox > .lb-next { position: absolute; z-index: 2; top: 42%; right: 12px; font-size: 1.5rem; }
+.lb-bar { z-index: 1; position: relative; }
 .hud-lightbox > .lb-prev[hidden], .hud-lightbox > .lb-next[hidden] { display: none; }
 .lb-bar {
   display: flex;
