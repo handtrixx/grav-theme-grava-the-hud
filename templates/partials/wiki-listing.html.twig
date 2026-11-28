@@ -49,6 +49,7 @@
                 <a class="wiki-entry-title" href="{{ section.url }}">{{ wm.clean_title(section) }}</a>
                 {{ wm.excerpt(section) }}
                 {{ wm.date(section) }}
+                {{ wm.tags(section, 4) }}
             </li>
         </ul>
     {% endif %}
