@@ -1722,42 +1722,158 @@ html.palette-open {
   font-size: 0.85rem;
 }
 
-/* Archived repos: dimmed, dashed border, no hover lift or glow. */
-.zoo-archive-head {
-  margin: clamp(2rem, 4vw, 3rem) 0 0;
+/* Newest push is laid out as a featured card across the whole grid. */
+.zoo-card.is-featured {
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in oklab, var(--hud-accent) 9%, var(--q2-bg-elev)) 0%,
+      var(--q2-bg-elev) 46%
+    );
+  border-color: var(--hud-accent-line);
+}
+/* Text block and calls to action are siblings so the featured card can put
+   the buttons in a column of their own instead of leaving the wide card empty
+   on the right. */
+.zoo-card-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+@media (min-width: 900px) {
+  .zoo-card.is-featured {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+  }
+  .zoo-card.is-featured .zoo-cta {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 0;
+  }
+  .zoo-card.is-featured .zoo-btn {
+    justify-content: space-between;
+  }
+}
+.zoo-card.is-featured h2 {
+  font-size: clamp(1.6rem, 3.4vw, 2.15rem);
+}
+.zoo-card.is-featured .zoo-pitch {
+  font-size: 1.02rem;
+  max-width: 62ch;
+}
+.zoo-flag {
   font-family: var(--hud-mono);
-  font-size: 0.8rem;
+  font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--q2-text-muted);
-}
-.zoo-archive-head .prompt {
   color: var(--hud-accent-text);
+  background: color-mix(in oklab, var(--hud-accent) 14%, transparent);
+  border: 1px solid var(--hud-accent-line);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  margin-left: 0.55rem;
 }
-.zoo-grid-archived .zoo-card.is-archived {
-  border-style: dashed;
-  background: color-mix(in oklab, var(--q2-bg-elev) 55%, transparent);
-  /* no opacity dim: 0.75 composited every color inside below the 4.5:1 floor
-     (muted text 3.42:1, archived tag 3.07:1). Dashed border marks it. */
+
+/* Pitch line: what the project is for, in one breath. */
+.zoo-pitch {
+  max-width: 46ch;
 }
-.zoo-grid-archived .zoo-card.is-archived:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: var(--q2-divider-strong, var(--q2-divider));
+
+/* GitHub language dot: decorative, the name is always spelled next to it. */
+.zoo-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  background: var(--q2-text-muted);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--q2-text) 35%, transparent);
+  vertical-align: baseline;
 }
-.zoo-grid-archived .zoo-index {
-  color: var(--q2-text-muted);
+.zoo-dot[data-lang="rust"] { background: #d97a34; }
+.zoo-dot[data-lang="javascript"] { background: #c9a227; }
+.zoo-dot[data-lang="typescript"] { background: #3178c6; }
+.zoo-dot[data-lang="python"] { background: #366f9e; }
+.zoo-dot[data-lang="shell"] { background: #7d7d7d; }
+.zoo-dot[data-lang="html"] { background: #b05a2c; }
+.zoo-dot[data-lang="css"] { background: #6f5bd0; }
+.zoo-dot[data-lang="go"] { background: #1b8a9c; }
+
+.zoo-updated {
+  color: color-mix(in oklab, var(--q2-text-muted) 82%, transparent);
 }
-.zoo-tag-archived {
+
+/* Topic chips, from the curated page's tags or the repository's topics. */
+.zoo-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0 0 1.1rem;
+  padding: 0;
+}
+.zoo-topics li {
   font-family: var(--hud-mono);
   font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--hud-warning, var(--q2-text-muted));
-  border: 1px solid currentColor;
+  letter-spacing: 0.05em;
+  color: var(--q2-text-muted);
+  border: 1px solid var(--q2-divider);
   border-radius: 999px;
-  padding: 0.12rem 0.5rem;
-  margin-left: 0.5rem;
+  padding: 0.16rem 0.5rem;
+}
+
+/* Calls to action: one accent button per card, the rest quiet. The accent
+   button uses the nav-pill recipe (tint + --hud-accent-text, 5.5:1) rather
+   than white-on-accent, which never cleared 4.5:1. */
+.zoo-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+}
+.zoo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--q2-divider);
+  border-radius: 999px;
+  font-family: var(--hud-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--q2-text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.zoo-btn:hover {
+  color: var(--hud-accent-text);
+  border-color: var(--hud-accent-line);
+  background: color-mix(in oklab, var(--hud-accent) 8%, transparent);
+}
+.zoo-cta > .zoo-btn:first-child {
+  color: var(--hud-accent-text);
+  border-color: var(--hud-accent-line);
+  background: color-mix(in oklab, var(--hud-accent) 14%, transparent);
+}
+.zoo-cta > .zoo-btn:first-child:hover {
+  background: color-mix(in oklab, var(--hud-accent) 20%, transparent);
+  box-shadow: 0 0 16px -4px var(--hud-accent-glow);
+}
+.zoo-btn i {
+  font-size: 0.82rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoo-card:hover {
+    transform: none;
+  }
+  .zoo-btn,
+  .zoo-links a {
+    transition: none;
+  }
 }
 
 /* Zoo card titles link to the project page */

@@ -264,6 +264,8 @@ class GravaTheHud extends Theme
      */
     public function onPageInitialized()
     {
+        $this->redirectMarkdownFormatToPage();
+
         $page = $this->grav['page'];
         $route = (string) $page->route();
         $header = $page->header();
@@ -297,6 +299,41 @@ class GravaTheHud extends Theme
 
         // After the template decision: og:type and JSON-LD depend on it.
         $this->addSeoMetadata();
+    }
+
+    /**
+     * Grav 2.2 answers `<route>.md` with the page as Markdown (core
+     * `pages.markdown_output`, made for AI agents: YAML front matter, absolute
+     * links, a token estimate). Visitors who end up on such a URL - browser
+     * autocomplete, a link copied from a bot - saw unstyled source text, and
+     * crawlers were free to index it beside the real page. Anything that does
+     * not explicitly ask for Markdown goes back to the rendered page with a
+     * 301; a client sending `Accept: text/markdown` keeps the Markdown answer.
+     *
+     * The target is absolute (`$page->url(true)`), which pins the canonical
+     * host as well - this Grav also answers handtrixxx.com and the www names.
+     * Do not hand `Grav::redirect()` a bare route here: core re-appends the
+     * `.md` extension when it redirects a format request, which would loop.
+     */
+    protected function redirectMarkdownFormatToPage(): void
+    {
+        if ($this->isAdmin()) {
+            return;
+        }
+
+        if ((string) $this->grav['uri']->extension() !== 'md') {
+            return;
+        }
+
+        $accept = (string) ($_SERVER['HTTP_ACCEPT'] ?? '');
+        if (stripos($accept, 'text/markdown') !== false) {
+            return; // deliberate Markdown client, leave it alone
+        }
+
+        $url = (string) $this->grav['page']->url(true);
+        if ($url !== '') {
+            $this->grav->redirect($url, 301);
+        }
     }
 
     /**
@@ -561,15 +598,22 @@ class GravaTheHud extends Theme
     }
 
     /**
-     * Public repositories of handtrixx, active ones first (newest push),
-     * archived ones last. Fetched from the GitHub API and cached for 6 hours;
-     * unauthenticated calls are limited to 60/h, one cached fetch per window
-     * stays far below that. When the API is unreachable the zoo index falls
-     * back to the curated item pages alone. A longer-lived copy (60 days) is
- * kept so a rate-limited fetch still shows the last known list.
+     * Active public repositories of handtrixx, newest push first - the zoo
+     * index and the homepage readout both build on this. **Archived
+     * repositories are dropped here** (Niklas 2026-12-02): the zoo presents the
+     * work that is maintained, it no longer carries an archive section.
+     *
+     * Fetched from the GitHub API and cached for 6 hours, plus a 60-day copy so
+     * a rate-limited or failing fetch still shows the last known list. Without
+     * a token GitHub allows 60 requests/hour for the whole egress IP of the
+     * server (shared with every other container on it); one cached fetch per
+     * window stays far below that. Set `GITHUB_TOKEN` in the site stack's
+     * environment - a fine-grained, read-only public token - to get 5000/h and
+     * stop the silent stale fallback.
      *
      * @return array<int, array{name: string, url: string, description: string,
-     *     language: string, pushed: string, archived: bool, fork: bool}>
+     *     language: string, pushed: string, homepage: string, topics: string[],
+     *     stars: int, fork: bool}>
      */
     public function githubRepos(): array
     {
@@ -583,42 +627,67 @@ class GravaTheHud extends Theme
             return $repos;
         }
 
+        $header = "Accept: application/vnd.github+json\r\nUser-Agent: niklas-stephan.de-zoo";
+        $token = trim((string) (getenv('GITHUB_TOKEN') ?: getenv('GITHUB_PAT')));
+        if ($token !== '') {
+            $header .= "\r\nAuthorization: Bearer " . $token;
+        }
         $context = stream_context_create([
             'http' => [
                 'timeout' => 6,
-                'header' => "Accept: application/vnd.github+json\r\nUser-Agent: niklas-stephan.de-zoo",
+                'header' => $header,
             ],
         ]);
-        $json = @file_get_contents('https://api.github.com/users/handtrixx/repos?per_page=100&sort=pushed', false, $context);
-        $data = $json !== false ? json_decode($json, true) : null;
-        if (!is_array($data) || !isset($data[0])) {
+
+        // The API caps a page at 100 repositories; follow the pagination until a
+        // short page ends the list (one request while the account stays small).
+        $fetched = [];
+        for ($page = 1; $page <= 5; $page++) {
+            $json = @file_get_contents(
+                'https://api.github.com/users/handtrixx/repos?per_page=100&sort=pushed&page=' . $page,
+                false,
+                $context
+            );
+            $data = $json !== false ? json_decode($json, true) : null;
+            if (!is_array($data) || !isset($data[0])) {
+                break; // failed (unreachable / rate-limited) or no further pages
+            }
+            foreach ($data as $r) {
+                if (is_array($r) && isset($r['name'])) {
+                    $fetched[] = $r;
+                }
+            }
+            if (count($data) < 100) {
+                break;
+            }
+        }
+
+        if (!$fetched) {
             // API unreachable or rate-limited: serve the last good list, however old.
             $stale = $cache->fetch($staleKey);
             return is_array($stale) ? $stale : [];
         }
 
         $repos = [];
-        foreach ($data as $r) {
-            if (!is_array($r) || !isset($r['name'])) {
+        foreach ($fetched as $r) {
+            if (!empty($r['archived'])) {
                 continue;
             }
+            $topics = array_slice(array_values(array_filter(array_map('strval', (array) ($r['topics'] ?? [])))), 0, 6);
             $repos[] = [
                 'name' => (string) $r['name'],
                 'url' => (string) ($r['html_url'] ?? ''),
                 'description' => (string) ($r['description'] ?? ''),
                 'language' => (string) ($r['language'] ?? ''),
                 'pushed' => (string) ($r['pushed_at'] ?? ''),
-                'archived' => (bool) ($r['archived'] ?? false),
+                'homepage' => (string) ($r['homepage'] ?? ''),
+                'topics' => $topics,
+                'stars' => (int) ($r['stargazers_count'] ?? 0),
                 'fork' => (bool) ($r['fork'] ?? false),
             ];
         }
 
-        usort($repos, static function (array $a, array $b) {
-            if ($a['archived'] !== $b['archived']) {
-                return $a['archived'] <=> $b['archived'];
-            }
-            return strcmp($b['pushed'], $a['pushed']);
-        });
+        usort($repos, static fn (array $a, array $b): int => strcmp($b['pushed'], $a['pushed']));
 
         $cache->save($key, $repos, $ttl);
         $cache->save($staleKey, $repos, 5184000); // 60d fallback

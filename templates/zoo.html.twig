@@ -1,11 +1,13 @@
 {% extends 'partials/base.html.twig' %}
 {% import 'partials/zoo-macros.html.twig' as zm %}
 
-{# Zoo portfolio index: every GitHub repository of the owner, active ones
-   first (newest push), archived ones in their own marked section below.
-   Repos that have a curated write-up under pages/zoo/ link to that page;
-   all others link to the repository itself. If the GitHub API is
-   unreachable, the curated item pages alone are listed. #}
+{# Zoo portfolio index: every *active* public repository of the owner, newest
+   push first. Archived repositories never appear (githubRepos() filters them
+   out), so the page only ever shows maintained work. The newest push is laid
+   out as a featured card across the grid. Repos that have a curated write-up
+   under pages/zoo/ lead with that page and its own pitch; the GitHub entry
+   supplies the fallback copy, the live-demo link and the topic chips. If the
+   GitHub API is unreachable, the curated item pages alone are listed. #}
 
 {% block body %}
     <section id="body-wrapper" class="section zoo-page">
@@ -27,69 +29,70 @@
                 {% endif %}
             {% endfor %}
 
-            {% set active = [] %}
-            {% set archived = [] %}
-            {% for r in repos %}
-                {% if r.archived %}
-                    {% set archived = archived|merge([r]) %}
-                {% else %}
-                    {% set active = active|merge([r]) %}
-                {% endif %}
-            {% endfor %}
-
-            {% if active %}
+            {% if repos %}
                 <div class="zoo-grid">
-                    {% for r in active %}
+                    {% for r in repos %}
                         {% set w = writeups[r.name|lower] %}
-                        <div class="zoo-card">
+                        {# Copy: the curated page pitches its own project, the
+                           GitHub description is the fallback for bare repos. #}
+                        {% set pitch = (w and w.header.description) ? w.header.description : r.description %}
+                        {% set tags = [] %}
+                        {% if w and w.taxonomies and w.taxonomies.tag %}
+                            {% set tags = w.taxonomies.tag|slice(0, 4) %}
+                        {% elseif r.topics %}
+                            {% set tags = r.topics|slice(0, 4) %}
+                        {% endif %}
+                        {% set lang = r.language|default(de ? 'verschiedenes' : 'misc') %}
+
+                        <article class="zoo-card{% if loop.first %} is-featured{% endif %}">
+                          <div class="zoo-card-text">
                             <span class="zoo-index">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
-                            <span class="zoo-kicker">{{ r.language|default(de ? 'verschiedenes' : 'misc') }}{% if r.fork %} · {{ 'THEME_GRAVA_HUD.ZOO.FORK'|t }}{% endif %} · {{ r.pushed|date('Y-m-d') }}</span>
+                            <p class="zoo-kicker">
+                                <span class="zoo-dot" data-lang="{{ r.language|lower|replace({' ': '-'}) }}" aria-hidden="true"></span>
+                                {{ lang }}{% if r.fork %} · {{ 'THEME_GRAVA_HUD.ZOO.FORK'|t }}{% endif %}
+                                <span class="zoo-updated">· {{ de ? 'aktualisiert' : 'updated' }} {{ r.pushed|date('Y-m-d') }}</span>
+                                {% if loop.first %}<span class="zoo-flag">{{ 'THEME_GRAVA_HUD.ZOO.LATEST'|t }}</span>{% endif %}
+                            </p>
                             <h2>
                                 <a href="{{ w ? w.url : r.url }}"{% if not w %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ w ? w.title|strip_emoji : r.name }}</a>
                             </h2>
-                            {% if r.description %}<p>{{ r.description|strip_emoji }}</p>{% endif %}
-                            <div class="zoo-links">
-                                <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> {{ 'THEME_GRAVA_HUD.ZOO.REPO'|t }}</a>
-                                {% if w %}<a href="{{ w.url }}"><i class="fa-solid fa-book" aria-hidden="true"></i> {{ 'THEME_GRAVA_HUD.ZOO.WRITEUP'|t }}</a>{% endif %}
+                            {% if pitch %}<p class="zoo-pitch">{{ pitch|strip_emoji }}</p>{% endif %}
+                            {% if tags %}
+                                <ul class="zoo-topics" role="list">
+                                    {% for t in tags %}<li>{{ t }}</li>{% endfor %}
+                                </ul>
+                            {% endif %}
+                          </div>
+                          <div class="zoo-cta">
+                                {% if w %}
+                                    <a class="zoo-btn" href="{{ w.url }}">{{ 'THEME_GRAVA_HUD.ZOO.VIEW'|t }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                {% else %}
+                                    <a class="zoo-btn" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ 'THEME_GRAVA_HUD.ZOO.VIEW_GITHUB'|t }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                {% endif %}
+                                {% if r.homepage %}
+                                    <a class="zoo-btn is-ghost" href="{{ r.homepage }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe" aria-hidden="true"></i> {{ 'THEME_GRAVA_HUD.ZOO.LIVE'|t }}</a>
+                                {% endif %}
+                                {% if w %}
+                                    <a class="zoo-btn is-ghost" href="{{ r.url }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> {{ 'THEME_GRAVA_HUD.ZOO.SOURCE'|t }}</a>
+                                {% endif %}
                             </div>
-                        </div>
+                        </article>
                     {% endfor %}
                 </div>
-            {% endif %}
-
-            {% if archived %}
-                <p class="zoo-archive-head"><span class="prompt">$</span> {{ 'THEME_GRAVA_HUD.ZOO.ARCHIVE_HEAD'|t }}</p>
-                <div class="zoo-grid zoo-grid-archived">
-                    {% for r in archived %}
-                        {% set w = writeups[r.name|lower] %}
-                        <div class="zoo-card is-archived">
-                            <span class="zoo-index">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
-                            <span class="zoo-kicker">{{ r.language|default(de ? 'verschiedenes' : 'misc') }} · {{ r.pushed|date('Y-m-d') }} <span class="zoo-tag-archived">{{ 'THEME_GRAVA_HUD.ZOO.ARCHIVED'|t }}</span></span>
-                            <h2>
-                                <a href="{{ w ? w.url : r.url }}"{% if not w %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ w ? w.title|strip_emoji : r.name }}</a>
-                            </h2>
-                            {% if r.description %}<p>{{ r.description|strip_emoji }}</p>{% endif %}
-                            <div class="zoo-links">
-                                <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i> {{ 'THEME_GRAVA_HUD.ZOO.REPO'|t }}</a>
-                                {% if w %}<a href="{{ w.url }}"><i class="fa-solid fa-book" aria-hidden="true"></i> {{ 'THEME_GRAVA_HUD.ZOO.WRITEUP'|t }}</a>{% endif %}
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            {# Fallback when the GitHub API gave nothing: list the curated
-               pages the way the static index did. #}
-            {% if not active and not archived %}
+            {% else %}
+                {# Fallback when the GitHub API gave nothing: list the curated
+                   pages the way the static index did. #}
                 <div class="zoo-grid">
                     {% for p in page.collection %}
-                        <div class="zoo-card">
+                        <article class="zoo-card{% if loop.first %} is-featured{% endif %}">
+                          <div class="zoo-card-text">
                             <span class="zoo-index">{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}</span>
-                            {% if p.header.kicker %}<span class="zoo-kicker">{{ p.header.kicker }}</span>{% endif %}
+                            {% if p.header.kicker %}<p class="zoo-kicker">{{ p.header.kicker }}</p>{% endif %}
                             <h2><a href="{{ p.url }}">{{ p.title|strip_emoji }}</a></h2>
-                            {% if p.header.description %}<p>{{ p.header.description }}</p>{% endif %}
-                            {% if p.header.links %}{{ zm.links(p.header.links) }}{% endif %}
-                        </div>
+                            {% if p.header.description %}<p class="zoo-pitch">{{ p.header.description }}</p>{% endif %}
+                          </div>
+                          {% if p.header.links %}{{ zm.links(p.header.links) }}{% endif %}
+                        </article>
                     {% endfor %}
                 </div>
             {% endif %}
